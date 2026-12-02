@@ -1,0 +1,23 @@
+# GitHub Pages (legacy branch build) only rebuilds when something is pushed, and Jekyll skips posts
+# dated in the future (`future: false` in _config.yml). To publish a post on its date, commit it ahead
+# of time with that date in the filename and front matter. This workflow then asks Pages for a fresh
+# build on the 4th of each month, after which the post dated that day is included.
+# Run it by hand from the Actions tab (or `gh workflow run scheduled-publish.yml`) to publish earlier.
+name: Scheduled publish
+
+on:
+  schedule:
+    - cron: "0 7 4 * *" # 07:00 UTC on the 4th of every month
+  workflow_dispatch:
+
+permissions:
+  pages: write
+
+jobs:
+  rebuild-pages:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Request a Pages build
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh api --method POST "repos/${{ github.repository }}/pages/builds"
